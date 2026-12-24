@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="format-detection" content="telephone=no, email=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta property="og:title" content="给佳佳的圣诞惊喜" />
+  <meta property="og:description" content="圣诞老人把信送到啦，轻点雪花火漆印亲手拆开这封圣诞信。" />
+  <meta property="og:type" content="website" />
+  <title>给佳佳的圣诞惊喜</title>
+  <style>
+    /* ===========================
+       1. Base Reset & Theme
+    =========================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --sky-top: #0b1938;
+      --sky-mid: #132145;
+      --sky-bottom: #1b1124;
+      --env-red: #d63029;
+      --env-dark: #a61f1a;
+      --env-flap: #b9241f;
+      --cream: #fffaf0;
+      --gold: #f7d97e;
+      --text-warm: #3e2c23;
+      --text-muted: #8c7668;
+      --moon-color: #fef0a6;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overscroll-behavior: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: radial-gradient(circle at 50% 30%, #172342 0%, #070b14 100%);
+      color: #fff;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* ===========================
+       2. Portrait Card Stage
+    =========================== */
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      padding-top: var(--safe-top);
+      padding-right: var(--safe-right);
+      padding-bottom: var(--safe-bottom);
+      padding-left: var(--safe-left);
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-bottom) 100%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    @media (min-width: 520px) {
+      .stage {
+        width: 420px;
+        height: min(92vh, 800px);
+        padding: 0;
+        border-radius: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+    }
+
+    /* Snow Canvas */
+    #snowCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* Glowing Full Moon */
+    .moon {
+      position: absolute;
+      top: calc(7% + var(--safe-top));
+      right: calc(9% + var(--safe-right));
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff9d2 0%, var(--moon-color) 65%, #e6c665 100%);
+      box-shadow: 0 0 36px rgba(254, 240, 166, 0.65), 0 0 70px rgba(254, 240, 166, 0.25);
+      z-index: 2;
+      transition: transform 1.2s ease, opacity 1s ease;
+    }
+
+    .moon::before, .moon::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(212, 178, 76, 0.28);
+    }
+    .moon::before { width: 14px; height: 14px; top: 18px; left: 16px; }
+    .moon::after { width: 9px; height: 9px; bottom: 16px; right: 18px; }
+
+    /* Twinkling Stars Container */
+    .stars {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff;
+      opacity: 0.7;
+      animation: twinkle var(--dur, 3s) ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.2; transform: scale(0.8); }
+      to { opacity: 0.95; transform: scale(1.2); }
+    }
+
+    /* ===========================
+       3. Discreet Top Controls
+    =========================== */
+    .top-bar {
+      position: absolute;
+      top: calc(14px + var(--safe-top));
+      left: calc(14px + var(--safe-left));
+      right: calc(14px + var(--safe-right));
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .icon-btn {
+      pointer-events: auto;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(11, 25, 56, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: scale(1.06);
+    }
+
+    /* ===========================
+       4. Scenes Common
+    =========================== */
+    .scene {
+      position: absolute;
+      inset: 0;
+      padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+      z-index: 10;
+    }
+
+    .scene.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* ===========================
+       5. Scene 1: Santa Delivery
+    =========================== */
+    .scene1-title {
+      position: absolute;
+      top: calc(13% + var(--safe-top));
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-shadow: 0 2px 14px rgba(255, 255, 255, 0.45);
+      animation: floatTitle 3s ease-in-out infinite;
+      z-index: 12;
+    }
+
+    @keyframes floatTitle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .santa-track {
+      position: absolute;
+      top: 23%;
+      left: 0;
+      width: 100%;
+      height: 180px;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .santa-sleigh {
+      position: absolute;
+      top: 0;
+      left: -340px;
+      width: 310px;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.35));
+    }
+
+    .scene1.playing .santa-sleigh {
+      animation: flyAcross 5.8s cubic-bezier(0.35, 0.1, 0.45, 1) forwards;
+    }
+
+    @keyframes flyAcross {
+      0% { transform: translateX(0) translateY(20px) rotate(-2deg); }
+      25% { transform: translateX(260px) translateY(-8px) rotate(1deg); }
+      48% { transform: translateX(370px) translateY(4px) rotate(0deg); }
+      62% { transform: translateX(410px) translateY(-6px) rotate(-1deg); }
+      100% { transform: translateX(880px) translateY(-34px) rotate(-5deg); }
+    }
+
+    /* Dropping Envelope */
+    .dropping-letter {
+      position: absolute;
+      top: 34%;
+      left: 50%;
+      width: 44px;
+      height: 30px;
+      margin-left: -22px;
+      opacity: 0;
+      z-index: 14;
+      filter: drop-shadow(0 0 10px rgba(255, 250, 210, 0.9));
+    }
+
+    .scene1.playing .dropping-letter {
+      animation: dropIntoBox 1.7s ease-in 2.65s forwards;
+    }
+
+    @keyframes dropIntoBox {
+      0% {
+        opacity: 0;
+        transform: translate(-30px, -10px) rotate(-12deg) scale(0.7);
+      }
+      12% {
+        opacity: 1;
+        transform: translate(-18px, 12px) rotate(8deg) scale(1);
+      }
+      65% {
+        opacity: 1;
+        transform: translate(0, 210px) rotate(-8deg) scale(0.95);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(0, 255px) rotate(0deg) scale(0.5);
+      }
+    }
+
+    /* Village Landscape */
+    .landscape {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 290px;
+      padding-bottom: var(--safe-bottom);
+      z-index: 11;
+      pointer-events: none;
+    }
+
+    /* ===========================
+       6. Scene 2: Interactive Envelope
+    =========================== */
+    .scene2-header {
+      position: absolute;
+      top: calc(14% + var(--safe-top));
+      text-align: center;
+      padding: 0 20px;
+      z-index: 15;
+    }
+
+    .scene2-header h1 {
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #fff;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+      margin-bottom: 8px;
+    }
+
+    .scene2-header p {
+      font-size: 14px;
+      color: rgba(255, 240, 200, 0.9);
+      letter-spacing: 1px;
+    }
+
+    .envelope-stage {
+      position: relative;
+      width: 304px;
+      height: 204px;
+      margin-top: 24px;
+      perspective: 1200px;
+      cursor: pointer;
+      z-index: 20;
+      touch-action: manipulation;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+
+    .envelope-wrapper:hover {
+      transform: translateY(-4px);
+    }
+
+    .envelope-wrapper.opened {
+      pointer-events: none;
+    }
+
+    /* Back of envelope with subtle gold border */
+    .env-back {
+      position: absolute;
+      inset: 0;
+      background: var(--env-dark);
+      border-radius: 10px;
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.48), 0 0 0 1.5px rgba(247, 217, 126, 0.45);
+    }
+
+    /* Preview mini card sliding out of envelope */
+    .env-letter-peek {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      top: 12px;
+      bottom: 12px;
+      background: var(--cream);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 18px 14px;
+      color: var(--text-warm);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.32s;
+      z-index: 2;
+    }
+
+    .env-letter-peek .peek-banner {
+      background: var(--env-red);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 16px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .env-letter-peek .peek-lines {
+      width: 82%;
+      height: 7px;
+      background: rgba(140, 118, 104, 0.22);
+      border-radius: 4px;
+      margin-top: 8px;
+    }
+
+    .envelope-wrapper.opened .env-letter-peek {
+      transform: translateY(-135px) scale(1.03);
+    }
+
+    /* Front folds (bottom & sides) */
+    .env-front {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .env-front::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 102px 0 102px 154px;
+      border-color: transparent transparent transparent #c92822;
+    }
+
+    .env-front::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 102px 154px 102px 0;
+      border-color: transparent #bd251f transparent transparent;
+    }
+
+    .env-bottom-fold {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 152px 114px 152px;
+      border-color: transparent transparent var(--env-red) transparent;
+      z-index: 4;
+      pointer-events: none;
+      filter: drop-shadow(0 -2px 4px rgba(0, 0, 0, 0.12));
+    }
+
+    /* Top Triangular Flap (3D rotateX) */
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 118px 152px 0 152px;
+      border-color: var(--env-flap) transparent transparent transparent;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 5;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.22));
+    }
+
+    .envelope-wrapper.opened .env-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Wax Seal with festive inline SVG snowflake */
+    .wax-seal {
+      position: absolute;
+      top: 86px;
+      left: 50%;
+      width: 56px;
+      height: 56px;
+      margin-left: -28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff4cf 0%, #efd286 58%, #cda64c 100%);
+      border: 2px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 4px 16px rgba(247, 217, 126, 0.65), inset 0 0 8px rgba(155, 110, 28, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a61f1a;
+      z-index: 6;
+      animation: sealPulse 1.8s ease-in-out infinite;
+      transition: transform 0.45s ease, opacity 0.4s ease;
+    }
+
+    .wax-seal svg {
+      width: 28px;
+      height: 28px;
+      filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.65));
+    }
+
+    @keyframes sealPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 14px rgba(247, 217, 126, 0.65), 0 0 0 0 rgba(247, 217, 126, 0.5);
+      }
+      50% {
+        transform: scale(1.08);
+        box-shadow: 0 0 26px rgba(247, 217, 126, 0.95), 0 0 0 12px rgba(247, 217, 126, 0);
+      }
+    }
+
+    .envelope-wrapper.opened .wax-seal {
+      animation: none;
+      opacity: 0;
+      transform: scale(1.55) rotate(18deg);
+      pointer-events: none;
+    }
+
+    .env-hint {
+      position: absolute;
+      bottom: calc(24% + var(--safe-bottom));
+      font-size: 13px;
+      color: rgba(255, 243, 214, 0.92);
+      letter-spacing: 1px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(11, 25, 56, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(4px);
+      animation: hintBounce 2.2s ease-in-out infinite;
+      z-index: 15;
+      transition: opacity 0.3s ease;
+    }
+
+    @keyframes hintBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .scene2-ground {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 175px;
+      padding-bottom: var(--safe-bottom);
+      pointer-events: none;
+      z-index: 11;
+    }
+
+    /* ===========================
+       7. Scene 3: The Letter Card
+    =========================== */
+    .letter-card {
+      position: relative;
+      width: 88%;
+      max-width: 360px;
+      max-height: calc(76% - var(--safe-top) - var(--safe-bottom));
+      background: var(--cream);
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(247, 217, 126, 0.35);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(46px) scale(0.92);
+      opacity: 0;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+      z-index: 25;
+    }
+
+    .scene3.active .letter-card {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .letter-header {
+      background: linear-gradient(135deg, #d63029 0%, #b9241f 100%);
+      color: #fff;
+      padding: 18px 20px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      box-shadow: 0 4px 12px rgba(185, 36, 31, 0.25);
+      flex-shrink: 0;
+    }
+
+    .letter-body {
+      padding: 24px 24px 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      color: var(--text-warm);
+      font-size: 15.5px;
+      line-height: 1.85;
+      flex: 1;
+    }
+
+    .letter-para {
+      margin-bottom: 16px;
+      white-space: pre-wrap;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .letter-para.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .letter-signature {
+      margin-top: 10px;
+      text-align: right;
+      font-size: 18px;
+      font-weight: 700;
+      color: #b9241f;
+      letter-spacing: 1px;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .letter-signature.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .letter-footer-note {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    .letter-footer-note.visible {
+      opacity: 1;
+    }
+
+    .letter-actions {
+      padding: 12px 20px calc(18px + var(--safe-bottom));
+      display: flex;
+      justify-content: center;
+      background: linear-gradient(180deg, rgba(255, 250, 240, 0) 0%, var(--cream) 35%);
+      flex-shrink: 0;
+    }
+
+    .surprise-btn {
+      width: 100%;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #e0413a 0%, #c02822 100%);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(214, 48, 41, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .surprise-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(214, 48, 41, 0.45);
+    }
+
+    .surprise-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* ===========================
+       8. Scene 4: Finale Overlay
+    =========================== */
+    .finale-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 14, 28, 0.78);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(24px + var(--safe-top)) calc(24px + var(--safe-right)) calc(24px + var(--safe-bottom)) calc(24px + var(--safe-left));
+      z-index: 40;
+      overflow: hidden;
+    }
+
+    .hearts-container {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -30px;
+      font-size: 20px;
+      opacity: 0;
+      animation: riseHeart var(--hdur, 4s) ease-out forwards;
+    }
+
+    @keyframes riseHeart {
+      0% {
+        opacity: 0;
+        transform: translateY(0) scale(0.6);
+      }
+      18% {
+        opacity: 0.95;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-540px) scale(1.25) rotate(var(--hrot, 15deg));
+      }
+    }
+
+    .finale-title {
+      position: relative;
+      z-index: 2;
+      font-size: 46px;
+      font-weight: 800;
+      color: #e63932;
+      letter-spacing: 5px;
+      -webkit-text-stroke: 2px #fff;
+      text-shadow: 0 0 24px rgba(255, 210, 190, 0.8), 0 6px 18px rgba(0, 0, 0, 0.5);
+      margin-bottom: 8px;
+      animation: popIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .finale-subtitle {
+      position: relative;
+      z-index: 2;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 2px;
+      text-shadow: 0 2px 12px rgba(247, 217, 126, 0.55);
+      margin-bottom: 20px;
+    }
+
+    .finale-sender {
+      position: relative;
+      z-index: 2;
+      font-size: 20px;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: 2px;
+      margin-bottom: 36px;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.7); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .finale-btns {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      max-width: 300px;
+    }
+
+    .ghost-btn {
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 13.5px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .ghost-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <!-- Stars & Moon -->
+    <div class="stars" id="stars"></div>
+    <div class="moon"></div>
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Discreet Top Bar: Music Toggle Only -->
+    <div class="top-bar">
+      <button class="icon-btn" id="musicToggle" title="背景八音盒音乐" aria-label="切换音乐">🎵</button>
+    </div>
+
+    <!-- ===========================
+         SCENE 1: Santa Delivery
+    =========================== -->
+    <section class="scene scene1 active playing" id="scene1">
+      <div class="scene1-title">圣诞老人来送信啦</div>
+
+      <div class="santa-track">
+        <!-- Inline SVG Santa, Sleigh & Two Reindeer -->
+        <svg class="santa-sleigh" viewBox="0 0 320 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Reins -->
+          <path d="M126 78 C 155 86, 175 74, 210 74" stroke="#f7d97e" stroke-width="2" />
+          <path d="M210 74 C 235 76, 250 72, 268 68" stroke="#f7d97e" stroke-width="2" />
+
+          <!-- Reindeer 2 (back) -->
+          <g transform="translate(178, 52)">
+            <path d="M40 16 L46 4 M44 9 L50 7 M42 12 L37 7" stroke="#c89f72" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M35 16 L30 5 M32 10 L27 9" stroke="#c89f72" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="12" y1="42" x2="4" y2="62" stroke="#7d4f2a" stroke-width="4" stroke-linecap="round"/>
+            <line x1="20" y1="42" x2="18" y2="62" stroke="#7d4f2a" stroke-width="4" stroke-linecap="round"/>
+            <line x1="34" y1="40" x2="42" y2="58" stroke="#7d4f2a" stroke-width="4" stroke-linecap="round"/>
+            <line x1="40" y1="38" x2="50" y2="52" stroke="#7d4f2a" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="26" cy="34" rx="20" ry="12" fill="#9c6639"/>
+            <circle cx="6" cy="30" r="3.5" fill="#fff"/>
+            <ellipse cx="44" cy="22" rx="10" ry="7.5" fill="#9c6639"/>
+            <path d="M35 28 Q 41 33 46 27" stroke="#d63029" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="44" cy="32" r="3.2" fill="#f7d97e"/>
+            <circle cx="46" cy="20" r="1.5" fill="#1a1a1a"/>
+            <circle cx="53.5" cy="22" r="3" fill="#e63932"/>
+          </g>
+
+          <!-- Reindeer 1 (front) -->
+          <g transform="translate(238, 42)">
+            <path d="M40 16 L46 4 M44 9 L50 7 M42 12 L37 7" stroke="#d9b38c" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M35 16 L30 5 M32 10 L27 9" stroke="#d9b38c" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="12" y1="42" x2="3" y2="62" stroke="#8b5a2b" stroke-width="4" stroke-linecap="round"/>
+            <line x1="20" y1="42" x2="17" y2="62" stroke="#8b5a2b" stroke-width="4" stroke-linecap="round"/>
+            <line x1="34" y1="40" x2="43" y2="56" stroke="#8b5a2b" stroke-width="4" stroke-linecap="round"/>
+            <line x1="40" y1="38" x2="52" y2="50" stroke="#8b5a2b" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="26" cy="34" rx="20" ry="12" fill="#b07645"/>
+            <circle cx="6" cy="30" r="3.5" fill="#fff"/>
+            <ellipse cx="44" cy="22" rx="10" ry="7.5" fill="#b07645"/>
+            <path d="M35 28 Q 41 33 46 27" stroke="#d63029" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="44" cy="32" r="3.2" fill="#f7d97e"/>
+            <circle cx="46" cy="20" r="1.5" fill="#1a1a1a"/>
+            <circle cx="53.5" cy="22" r="3.4" fill="#ff4d4d"/>
+          </g>
+
+          <!-- Sleigh Gift Sack -->
+          <path d="M32 62 C 26 42, 42 36, 52 44 C 58 49, 60 66, 54 78 L 28 78 Z" fill="#2e8b57"/>
+          <circle cx="42" cy="40" r="6" fill="#2e8b57"/>
+
+          <!-- Santa Body -->
+          <rect x="64" y="54" width="38" height="36" rx="12" fill="#d63029"/>
+          <rect x="64" y="80" width="38" height="8" rx="4" fill="#fff"/>
+          <rect x="64" y="70" width="38" height="6" fill="#222"/>
+          <rect x="78" y="69" width="10" height="8" rx="2" fill="#f7d97e"/>
+          <!-- Santa Head -->
+          <circle cx="83" cy="40" r="14" fill="#ffd9c2"/>
+          <path d="M69 42 C 69 58, 97 58, 97 42 C 92 48, 74 48, 69 42 Z" fill="#fff"/>
+          <circle cx="78" cy="37" r="1.6" fill="#222"/>
+          <circle cx="88" cy="37" r="1.6" fill="#222"/>
+          <circle cx="74" cy="41" r="2.2" fill="#ff9e9e" opacity="0.7"/>
+          <circle cx="92" cy="41" r="2.2" fill="#ff9e9e" opacity="0.7"/>
+          <path d="M68 33 C 68 18, 92 14, 98 28 L 98 33 Z" fill="#d63029"/>
+          <rect x="66" y="30" width="34" height="7" rx="3.5" fill="#fff"/>
+          <circle cx="99" cy="24" r="4.5" fill="#fff"/>
+          <!-- Waving Arm holding Envelope -->
+          <path d="M98 62 L 118 52" stroke="#d63029" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="120" cy="51" r="4.5" fill="#ffd9c2"/>
+          <g transform="translate(114, 34) rotate(-8)">
+            <rect width="26" height="18" rx="2" fill="#fffaf0" stroke="#e5d5be" stroke-width="1"/>
+            <path d="M0 0 L13 10 L26 0" stroke="#d63029" stroke-width="1.2" fill="none"/>
+            <circle cx="13" cy="10" r="2.6" fill="#e63932"/>
+          </g>
+
+          <!-- Sleigh Body -->
+          <path d="M20 74 L 122 74 C 132 74, 134 94, 120 100 L 34 100 C 18 100, 14 82, 20 74 Z" fill="#c92822"/>
+          <path d="M18 74 L 124 74" stroke="#f7d97e" stroke-width="4" stroke-linecap="round"/>
+          <path d="M22 108 L 126 108 C 138 108, 142 96, 134 92" stroke="#f7d97e" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+          <line x1="46" y1="100" x2="46" y2="108" stroke="#f7d97e" stroke-width="4"/>
+          <line x1="104" y1="100" x2="104" y2="108" stroke="#f7d97e" stroke-width="4"/>
+        </svg>
+      </div>
+
+      <!-- Dropping Glowing Envelope -->
+      <svg class="dropping-letter" viewBox="0 0 44 30" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="42" height="28" rx="4" fill="#fffaf0" stroke="#e8d8c0" stroke-width="2"/>
+        <path d="M2 3 L22 17 L42 3" stroke="#d63029" stroke-width="2" fill="none"/>
+        <path d="M13 18 C13 15.8 10.5 15.8 10.5 18 C10.5 20.2 13 22 13 22 C13 22 15.5 20.2 15.5 18 C15.5 15.8 13 15.8 13 18 Z" fill="#e63932"/>
+        <polygon points="32,10 27,18 37,18" fill="#2e8b57"/>
+        <rect x="31" y="18" width="2" height="3" fill="#7d4f2a"/>
+      </svg>
+
+      <!-- Bottom Snowy Landscape, Houses, Trees, Red Mailbox -->
+      <svg class="landscape" viewBox="0 0 420 290" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 190 Q 80 120 175 185 T 340 165 T 420 195 L 420 290 L 0 290 Z" fill="#182c54"/>
+        <path d="M0 220 Q 110 170 220 215 T 420 205 L 420 290 L 0 290 Z" fill="#dbe9f7"/>
+        <path d="M0 245 Q 140 220 270 248 T 420 236 L 420 290 L 0 290 Z" fill="#f3f8ff"/>
+
+        <!-- House Left -->
+        <g transform="translate(26, 178)">
+          <rect x="8" y="30" width="54" height="44" fill="#4f332c"/>
+          <polygon points="0,34 35,4 70,34" fill="#c92822"/>
+          <path d="M0 34 L 35 4 L 70 34" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <rect x="18" y="42" width="14" height="14" rx="2" fill="#ffe082"/>
+          <line x1="25" y1="42" x2="25" y2="56" stroke="#8b5a2b" stroke-width="1.5"/>
+          <line x1="18" y1="49" x2="32" y2="49" stroke="#8b5a2b" stroke-width="1.5"/>
+          <rect x="40" y="48" width="12" height="26" fill="#2e1c17"/>
+        </g>
+
+        <!-- House Right -->
+        <g transform="translate(318, 174)">
+          <rect x="8" y="30" width="58" height="46" fill="#43303a"/>
+          <polygon points="0,34 37,4 74,34" fill="#b9241f"/>
+          <path d="M0 34 L 37 4 L 74 34" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <rect x="20" y="44" width="16" height="16" rx="2" fill="#ffe082"/>
+          <line x1="28" y1="44" x2="28" y2="60" stroke="#8b5a2b" stroke-width="1.5"/>
+          <line x1="20" y1="52" x2="36" y2="52" stroke="#8b5a2b" stroke-width="1.5"/>
+          <rect x="44" y="48" width="12" height="28" fill="#261a20"/>
+        </g>
+
+        <!-- Tree Left -->
+        <g transform="translate(94, 172)">
+          <rect x="22" y="64" width="8" height="18" fill="#6b4226"/>
+          <polygon points="26,0 4,34 48,34" fill="#1e754a"/>
+          <polygon points="26,20 2,52 50,52" fill="#17613c"/>
+          <polygon points="26,38 0,70 52,70" fill="#145434"/>
+          <circle cx="26" cy="2" r="4" fill="#f7d97e"/>
+          <circle cx="18" cy="26" r="2.5" fill="#ff5252"/>
+          <circle cx="34" cy="40" r="2.5" fill="#ffd740"/>
+          <circle cx="15" cy="58" r="2.5" fill="#ff80ab"/>
+          <circle cx="36" cy="60" r="2.5" fill="#64ffda"/>
+        </g>
+
+        <!-- Tree Right -->
+        <g transform="translate(264, 176)">
+          <rect x="22" y="62" width="8" height="18" fill="#6b4226"/>
+          <polygon points="26,0 4,32 48,32" fill="#1e754a"/>
+          <polygon points="26,18 2,50 50,50" fill="#17613c"/>
+          <polygon points="26,36 0,68 52,68" fill="#145434"/>
+          <circle cx="26" cy="2" r="4" fill="#f7d97e"/>
+          <circle cx="32" cy="24" r="2.5" fill="#ffd740"/>
+          <circle cx="18" cy="42" r="2.5" fill="#ff5252"/>
+          <circle cx="34" cy="58" r="2.5" fill="#ff80ab"/>
+        </g>
+
+        <!-- Center Red Mailbox -->
+        <g transform="translate(166, 174)">
+          <rect x="38" y="48" width="12" height="56" rx="2" fill="#7d4427"/>
+          <path d="M12 24 C 12 4, 76 4, 76 24 L 76 58 L 12 58 Z" fill="#d63029"/>
+          <path d="M10 24 C 10 2, 78 2, 78 24 C 66 28, 22 28, 10 24 Z" fill="#ffffff"/>
+          <rect x="22" y="30" width="44" height="5" rx="2.5" fill="#5e120f"/>
+          <text x="44" y="49" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" letter-spacing="0.5">佳佳的信箱</text>
+        </g>
+      </svg>
+    </section>
+
+    <!-- ===========================
+         SCENE 2: Interactive Envelope
+    =========================== -->
+    <section class="scene scene2" id="scene2">
+      <div class="scene2-header">
+        <h1>给佳佳的圣诞惊喜</h1>
+        <p>圣诞老人把信送到啦</p>
+      </div>
+
+      <div class="envelope-stage" id="envelopeStage" role="button" tabindex="0" aria-label="点击拆开圣诞信封">
+        <div class="envelope-wrapper" id="envelopeWrapper">
+          <div class="env-back"></div>
+          <div class="env-letter-peek">
+            <div class="peek-banner">佳佳，圣诞快乐</div>
+            <div class="peek-lines"></div>
+            <div class="peek-lines" style="width: 68%;"></div>
+            <div class="peek-lines" style="width: 76%;"></div>
+          </div>
+          <div class="env-front"></div>
+          <div class="env-bottom-fold"></div>
+          <div class="env-flap"></div>
+          <div class="wax-seal" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="2" x2="12" y2="22" />
+              <line x1="2" y1="12" x2="22" y2="12" />
+              <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+              <line x1="19.07" y1="4.93" x2="4.93" y2="19.07" />
+              <polyline points="9,4 12,7 15,4" />
+              <polyline points="9,20 12,17 15,20" />
+              <polyline points="4,9 7,12 4,15" />
+              <polyline points="20,9 17,12 20,15" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="env-hint" id="envHint">轻点雪花火漆印，亲手拆开信封</div>
+
+      <!-- Snowy Ground & Two Flank Trees -->
+      <svg class="scene2-ground" viewBox="0 0 420 175" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 110 Q 110 72 210 105 T 420 96 L 420 175 L 0 175 Z" fill="#e6f0fb"/>
+        <path d="M0 130 Q 160 102 310 132 T 420 120 L 420 175 L 0 175 Z" fill="#f7fbff"/>
+        <!-- Left Tree -->
+        <g transform="translate(18, 42) scale(1.25)">
+          <rect x="22" y="64" width="8" height="18" fill="#6b4226"/>
+          <polygon points="26,0 4,34 48,34" fill="#1e754a"/>
+          <polygon points="26,20 2,52 50,52" fill="#17613c"/>
+          <polygon points="26,38 0,70 52,70" fill="#145434"/>
+          <circle cx="26" cy="2" r="4" fill="#f7d97e"/>
+          <circle cx="18" cy="28" r="2.5" fill="#ff5252"/>
+          <circle cx="34" cy="42" r="2.5" fill="#ffd740"/>
+          <circle cx="16" cy="60" r="2.5" fill="#ff80ab"/>
+        </g>
+        <!-- Right Tree -->
+        <g transform="translate(334, 48) scale(1.18)">
+          <rect x="22" y="64" width="8" height="18" fill="#6b4226"/>
+          <polygon points="26,0 4,34 48,34" fill="#1e754a"/>
+          <polygon points="26,20 2,52 50,52" fill="#17613c"/>
+          <polygon points="26,38 0,70 52,70" fill="#145434"/>
+          <circle cx="26" cy="2" r="4" fill="#f7d97e"/>
+          <circle cx="32" cy="28" r="2.5" fill="#ffd740"/>
+          <circle cx="18" cy="44" r="2.5" fill="#ff5252"/>
+          <circle cx="34" cy="58" r="2.5" fill="#64ffda"/>
+        </g>
+      </svg>
+    </section>
+
+    <!-- ===========================
+         SCENE 3: The Letter Card
+    =========================== -->
+    <section class="scene scene3" id="scene3">
+      <div class="letter-card">
+        <div class="letter-header">✨ 佳佳，圣诞快乐 ✨</div>
+        <div class="letter-body" id="letterBody">
+          <div class="letter-para">拆开这张卡的时候，刚好接住了
+今年的第一份圣诞小幸运哦。</div>
+          <div class="letter-para">错过了你的生日，我一直有点遗憾——
+这份迟到的祝福，
+圣诞老人替我送到啦。</div>
+          <div class="letter-para">希望你接下来的日子，
+总碰得到软乎乎的小惊喜，
+晴天总赶在你出门的时候来。
+愿你的假期像气泡水一样，
+每一口都有小欢跳。</div>
+          <div class="letter-signature">—— 轩</div>
+          <div class="letter-footer-note">祝你每天都有小确幸</div>
+        </div>
+        <div class="letter-actions">
+          <button class="surprise-btn" id="surpriseBtn">点击查收最后惊喜 ✨</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================
+         SCENE 4: Finale Overlay
+    =========================== -->
+    <section class="scene scene4" id="scene4">
+      <div class="finale-overlay">
+        <div class="hearts-container" id="heartsContainer"></div>
+        <div class="finale-title">圣诞快乐</div>
+        <div class="finale-subtitle">Merry Christmas</div>
+        <div class="finale-sender">—— 轩</div>
+        <div class="finale-btns">
+          <button class="ghost-btn" id="backToLetterBtn">再看一次信</button>
+          <button class="ghost-btn" id="replayAllBtn">重新播放动画</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* ===========================
+       1. State & DOM Elements
+    =========================== */
+    let scene1Timer = null;
+    let envelopeOpened = false;
+    let heartInterval = null;
+
+    const scenes = {
+      1: document.getElementById("scene1"),
+      2: document.getElementById("scene2"),
+      3: document.getElementById("scene3"),
+      4: document.getElementById("scene4")
+    };
+
+    const musicToggle = document.getElementById("musicToggle");
+    const envelopeStage = document.getElementById("envelopeStage");
+    const envelopeWrapper = document.getElementById("envelopeWrapper");
+    const envHint = document.getElementById("envHint");
+    const letterBody = document.getElementById("letterBody");
+    const heartsContainer = document.getElementById("heartsContainer");
+
+    /* ===========================
+       2. Starfield & Snow Canvas
+    =========================== */
+    function initStars() {
+      const container = document.getElementById("stars");
+      container.innerHTML = "";
+      for (let i = 0; i < 42; i++) {
+        const star = document.createElement("div");
+        star.className = "star";
+        const size = Math.random() * 2.5 + 1;
+        star.style.width = size + "px";
+        star.style.height = size + "px";
+        star.style.left = Math.random() * 100 + "%";
+        star.style.top = Math.random() * 62 + "%";
+        star.style.setProperty("--dur", (Math.random() * 2.5 + 1.8).toFixed(2) + "s");
+        star.style.animationDelay = (Math.random() * 2).toFixed(2) + "s";
+        container.appendChild(star);
+      }
+    }
+
+    function initSnow() {
+      const canvas = document.getElementById("snowCanvas");
+      const ctx = canvas.getContext("2d");
+      let w, h, flakes = [];
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        w = canvas.width = rect.width;
+        h = canvas.height = rect.height;
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+
+      for (let i = 0; i < 65; i++) {
+        flakes.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2.6 + 1,
+          speedY: Math.random() * 0.9 + 0.4,
+          drift: Math.random() * 0.5 - 0.25,
+          opacity: Math.random() * 0.65 + 0.25
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (const f of flakes) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+          ctx.fill();
+
+          f.y += f.speedY;
+          f.x += f.drift + Math.sin(f.y * 0.01) * 0.2;
+
+          if (f.y > h + 4) {
+            f.y = -4;
+            f.x = Math.random() * w;
+          }
+          if (f.x > w + 4) f.x = -4;
+          if (f.x < -4) f.x = w + 4;
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    /* ===========================
+       3. Synthesized Music Box (WeChat-safe Auto-play & Unlock)
+    =========================== */
+    let audioCtx = null;
+    let musicOn = true;
+    let isPlayingLoop = false;
+    let melodyTimer = null;
+
+    const MELODY = [
+      [392.0, 0.35], [523.25, 0.35], [523.25, 0.18], [587.33, 0.18],
+      [523.25, 0.18], [493.88, 0.18], [440.0, 0.35], [440.0, 0.35],
+      [440.0, 0.35], [587.33, 0.35], [587.33, 0.18], [659.25, 0.18],
+      [587.33, 0.18], [523.25, 0.18], [493.88, 0.35], [392.0, 0.35],
+      [392.0, 0.35], [659.25, 0.35], [659.25, 0.18], [698.46, 0.18],
+      [659.25, 0.18], [587.33, 0.18], [523.25, 0.35], [440.0, 0.35]
+    ];
+    let noteIndex = 0;
+
+    function playChimeNote(freq, dur) {
+      if (!audioCtx || !musicOn || audioCtx.state !== "running") return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 1.4);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur * 1.5);
+    }
+
+    function scheduleMelody() {
+      if (!musicOn) {
+        isPlayingLoop = false;
+        return;
+      }
+      isPlayingLoop = true;
+      const [freq, dur] = MELODY[noteIndex % MELODY.length];
+      playChimeNote(freq, dur);
+      noteIndex++;
+      melodyTimer = setTimeout(scheduleMelody, dur * 1000 + 80);
+    }
+
+    function ensureAudioStarted() {
+      if (!musicOn) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        if (!isPlayingLoop) {
+          scheduleMelody();
+        }
+      } catch (e) {
+        // Ignore if Web Audio API is blocked or unavailable
+      }
+    }
+
+    function toggleMusic(e) {
+      if (e) e.stopPropagation();
+      musicOn = !musicOn;
+      musicToggle.textContent = musicOn ? "🎵" : "🔇";
+      if (musicOn) {
+        ensureAudioStarted();
+      } else {
+        isPlayingLoop = false;
+        if (melodyTimer) clearTimeout(melodyTimer);
+      }
+    }
+
+    musicToggle.addEventListener("click", toggleMusic);
+
+    function unlockWeChatAudio() {
+      ensureAudioStarted();
+      if (audioCtx && audioCtx.state === "running") {
+        window.removeEventListener("touchstart", unlockWeChatAudio);
+        window.removeEventListener("pointerdown", unlockWeChatAudio);
+        window.removeEventListener("click", unlockWeChatAudio);
+        window.removeEventListener("keydown", unlockWeChatAudio);
+      }
+    }
+
+    window.addEventListener("touchstart", unlockWeChatAudio, { passive: true });
+    window.addEventListener("pointerdown", unlockWeChatAudio, { passive: true });
+    window.addEventListener("click", unlockWeChatAudio, { passive: true });
+    window.addEventListener("keydown", unlockWeChatAudio, { passive: true });
+    document.addEventListener("WeixinJSBridgeReady", ensureAudioStarted, false);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && musicOn) {
+        ensureAudioStarted();
+      }
+    });
+
+    /* ===========================
+       4. Scene Transitions
+    =========================== */
+    function showScene(num) {
+      ensureAudioStarted();
+      Object.values(scenes).forEach(s => s.classList.remove("active"));
+      scenes[num].classList.add("active");
+
+      if (num === 4) {
+        startHearts();
+      } else {
+        stopHearts();
+      }
+    }
+
+    function revealLetterParagraphs() {
+      const items = letterBody.querySelectorAll(".letter-para, .letter-signature, .letter-footer-note");
+      items.forEach(el => el.classList.remove("visible"));
+      items.forEach((el, idx) => {
+        setTimeout(() => {
+          el.classList.add("visible");
+        }, 280 + idx * 520);
+      });
+    }
+
+    function startScene1() {
+      if (scene1Timer) clearTimeout(scene1Timer);
+      envelopeOpened = false;
+      envelopeWrapper.classList.remove("opened");
+      envHint.style.opacity = "1";
+
+      scenes[1].classList.remove("playing");
+      void scenes[1].offsetWidth;
+      scenes[1].classList.add("playing");
+
+      showScene(1);
+      scene1Timer = setTimeout(() => {
+        showScene(2);
+      }, 6100);
+    }
+
+    function openEnvelope() {
+      if (envelopeOpened) return;
+      envelopeOpened = true;
+      envelopeWrapper.classList.add("opened");
+      envHint.style.opacity = "0";
+
+      ensureAudioStarted();
+      if (musicOn && audioCtx && audioCtx.state === "running") {
+        playChimeNote(523.25, 0.25);
+        setTimeout(() => playChimeNote(659.25, 0.25), 110);
+        setTimeout(() => playChimeNote(783.99, 0.45), 220);
+      }
+
+      setTimeout(() => {
+        showScene(3);
+        revealLetterParagraphs();
+      }, 1050);
+    }
+
+    function startHearts() {
+      stopHearts();
+      heartsContainer.innerHTML = "";
+      function spawn() {
+        const h = document.createElement("div");
+        h.className = "floating-heart";
+        h.textContent = Math.random() > 0.35 ? "❤️" : "💗";
+        h.style.left = Math.random() * 92 + 4 + "%";
+        h.style.fontSize = Math.random() * 14 + 14 + "px";
+        h.style.setProperty("--hdur", (Math.random() * 2 + 3.2).toFixed(2) + "s");
+        h.style.setProperty("--hrot", (Math.random() * 36 - 18).toFixed(0) + "deg");
+        heartsContainer.appendChild(h);
+        setTimeout(() => h.remove(), 5500);
+      }
+      for (let i = 0; i < 10; i++) setTimeout(spawn, i * 180);
+      heartInterval = setInterval(spawn, 360);
+    }
+
+    function stopHearts() {
+      if (heartInterval) {
+        clearInterval(heartInterval);
+        heartInterval = null;
+      }
+    }
+
+    /* ===========================
+       5. Event Listeners
+    =========================== */
+    envelopeStage.addEventListener("click", openEnvelope);
+    envelopeStage.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openEnvelope();
+      }
+    });
+
+    document.getElementById("surpriseBtn").addEventListener("click", () => showScene(4));
+    document.getElementById("backToLetterBtn").addEventListener("click", () => {
+      showScene(3);
+      revealLetterParagraphs();
+    });
+    document.getElementById("replayAllBtn").addEventListener("click", startScene1);
+
+    /* ===========================
+       6. Boot
+    =========================== */
+    document.addEventListener("DOMContentLoaded", () => {
+      initStars();
+      initSnow();
+      startScene1();
+      ensureAudioStarted();
+    });
+  </script>
+</body>
+</html>
